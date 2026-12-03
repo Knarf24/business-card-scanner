@@ -295,7 +295,6 @@ function renderList() {
   contacts.forEach((c, i) => {
     if (q && !Object.values(c).join(" ").toLowerCase().includes(q)) return;
     const tr = document.createElement("tr");
-    tr.dataset.letter = ((c.name || c.company || "#").trim()[0] || "#").toUpperCase(); // the Rolodex tab
     const cell = (main, sub) => {
       const td = document.createElement("td");
       td.textContent = main || "";

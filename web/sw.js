@@ -9,8 +9,8 @@ const OWN = APP + "-files-v2";
 const SLOW_MS = 4000;
 const OLD = ["business-card-scanner-files-v1"]; // caches from the earlier version of this file
 
-const PRECACHE = ["./", "style.css", "fonts/courier-prime-latin-400-normal.woff2", "fonts/courier-prime-latin-700-normal.woff2",
-  "fonts/work-sans-latin-400-normal.woff2", "fonts/work-sans-latin-600-normal.woff2"]; // saved when the worker installs, so the app also opens offline
+const PRECACHE = ["./", "style.css", "fonts/space-grotesk-latin-500-normal.woff2", "fonts/space-grotesk-latin-700-normal.woff2",
+  "fonts/ibm-plex-mono-latin-400-normal.woff2", "fonts/ibm-plex-mono-latin-500-normal.woff2"]; // saved when the worker installs, so the app also opens offline
 const PY_CORE = ["pyodide.js", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"];
 
 self.addEventListener("install", (e) => {
