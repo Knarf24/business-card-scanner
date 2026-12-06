@@ -43,6 +43,17 @@ Built by combining three GeeksforGeeks Python projects:
 4. **Save:** `card.to_vcard` writes vCard 3.0 (with "van der Merwe" style surnames kept together) and `card.to_csv`
    writes a spreadsheet that is safe to open in Excel.
 
+## How it fits together
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/architecture-dark.svg">
+  <img src="docs/architecture/architecture-light.svg" alt="Architecture diagram of the Business Card Scanner: a card photo goes to the page, card.py in Pyodide cleans it, Tesseract.js reads the text, card.py finds the contact details, and the page saves them in the browser or downloads a vCard or CSV." width="640">
+</picture>
+
+The page passes each photo to `card.py` to clean it up, has Tesseract.js read the text, then hands the lines back to `card.py` to find the name, numbers and other details. Everything runs in the browser, so pictures and contacts never leave the device.
+Every box is linked to the code it describes in the [interactive version](https://frank-ncube-portfolio.vercel.app/architecture/business-card-scanner.html).
+The diagram was made with [Archify](https://github.com/tt-a1i/archify) from `docs/architecture/architecture.archify.json`, checked against commit `5382fa4`.
+
 ## Files
 
 | File | What it is |

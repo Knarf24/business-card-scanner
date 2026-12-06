@@ -1,0 +1,42 @@
+{
+  "schema_version": 1, "diagram_type": "architecture",
+  "meta": { "title": "Business Card Scanner: how it works", "output": "business-card-scanner.html", "quality_profile": "showcase", "locale": "en", "feedback_links": false,
+    "repository": { "url": "https://github.com/knarf24/business-card-scanner", "provider": "github", "link_mode": "web", "revision": "5382fa4667f260f2bf0a51bb44acea0210ca34cc" } },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "photo", "type": "external", "label": "Card photo", "sublabel": "camera, upload or sample",
+      "sources": [ { "path": "web/main.js", "line": 66, "end_line": 93 }, { "path": "web/samples" } ] },
+    { "id": "page", "type": "frontend", "label": "Scanner page", "sublabel": "main.js",
+      "explanation": "Resizes the photo, asks Python to clean it, has Tesseract.js read it, then asks Python to find the details and fills in the form.",
+      "sources": [ { "path": "web/main.js", "line": 18, "end_line": 27, "label": "startPython" }, { "path": "web/main.js", "line": 140, "end_line": 181, "label": "scan" } ] },
+    { "id": "ocr", "type": "frontend", "label": "Tesseract.js", "sublabel": "reads the text, bundled",
+      "sources": [ { "path": "web/main.js", "line": 29, "end_line": 39, "label": "startReader" }, { "path": "web/tesseract" } ] },
+    { "id": "card", "type": "backend", "label": "card.py", "sublabel": "Python + NumPy in Pyodide",
+      "explanation": "clean_image evens out shadows and cuts out the card; parse_lines finds name, title, company, phones, email, website and address; to_vcard and to_csv write the files; find_duplicate stops repeat contacts.",
+      "sources": [ { "path": "card.py", "line": 28, "end_line": 40, "label": "clean_image" }, { "path": "card.py", "line": 227, "end_line": 232, "label": "parse_lines" }, { "path": "card.py", "line": 431, "end_line": 479, "label": "vCard, CSV, duplicates" } ] },
+    { "id": "store", "type": "database", "label": "Saved list", "sublabel": "localStorage on this device",
+      "sources": [ { "path": "web/main.js", "line": 4 }, { "path": "web/main.js", "line": 247, "end_line": 253 } ] },
+    { "id": "files", "type": "external", "label": "vCard / CSV download", "sublabel": "Contacts app, Excel",
+      "sources": [ { "path": "web/main.js", "line": 278, "end_line": 290, "label": "download" } ] },
+    { "id": "desk", "type": "backend", "label": "desktop.py", "sublabel": "pytesseract",
+      "sources": [ { "path": "desktop.py", "line": 18, "end_line": 30, "label": "read_card" } ] },
+    { "id": "tests", "type": "backend", "label": "Offline tests", "sublabel": "tests/test_card.py",
+      "sources": [ { "path": "tests/test_card.py", "line": 1, "end_line": 6 } ] },
+    { "id": "cache", "type": "database", "label": "On-device cache", "sublabel": "sw.js + pyfast.js",
+      "sources": [ { "path": "web/sw.js", "line": 1, "end_line": 10 }, { "path": "web/pyfast.js", "line": 1, "end_line": 6 } ] },
+    { "id": "site", "type": "cloud", "label": "GitHub Pages", "sublabel": "built by Actions",
+      "sources": [ { "path": "build_site.sh", "line": 1, "end_line": 12 } ] }
+  ],
+  "boundaries": [ { "kind": "region", "label": "Runs in the browser; nothing is uploaded", "wraps": ["page", "ocr", "card", "store", "cache"] } ],
+  "connections": [
+    { "id": "in", "from": "photo", "to": "page", "label": "picture", "variant": "emphasis" },
+    { "id": "clean", "from": "page", "to": "card", "label": "clean, then find details", "variant": "emphasis" },
+    { "id": "read", "from": "page", "to": "ocr", "label": "text lines", "variant": "emphasis" },
+    { "id": "save", "from": "page", "to": "store", "label": "save / search" },
+    { "id": "out", "from": "page", "to": "files", "label": "download" },
+    { "id": "serve", "from": "site", "to": "page", "label": "serves" },
+    { "id": "keep", "from": "page", "to": "cache", "label": "registers" },
+    { "id": "pc", "from": "desk", "to": "card", "label": "same code", "variant": "dashed" },
+    { "id": "tt", "from": "tests", "to": "card", "label": "tests", "variant": "dashed" }
+  ]
+}
