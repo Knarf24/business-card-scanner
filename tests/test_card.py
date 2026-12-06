@@ -118,6 +118,69 @@ def test_clean_image_dark_card():
     assert out[5, 5] > 200 and out[30, 60] < 60, (out[5, 5], out[30, 60])
 
 
+# ---- the steps inside parse_lines ----
+
+def test_read_items_splits_and_drops_unsure_lines():
+    items = card._read_items([
+        "Jo Smith | Director",
+        {"text": "~~ logo ~~", "conf": 20},
+        {"text": "jo@acme.example.com", "conf": 20},
+        {"text": "x"},
+    ])
+    assert [i["text"] for i in items] == ["Jo Smith", "Director", "jo@acme.example.com"], items
+    assert items[0]["height"] == 0 and items[0]["conf"] == 100
+
+
+def test_pull_contacts_takes_email_phones_and_website():
+    c = {k: "" for k in card.FIELDS}
+    items = card._read_items(["Tel: 011 555 0100", "jo@acme.example.com", "other@acme.example.com",
+                              "www.acme.example.com", "Jo Smith"])
+    left, phones, extra_emails, extra_webs = card._pull_contacts(items, c)
+    assert c["email"] == "jo@acme.example.com" and extra_emails == ["other@acme.example.com"]
+    assert c["website"] == "www.acme.example.com" and extra_webs == []
+    assert phones == [("phone", "011 555 0100")], phones
+    assert [i["text"] for i in left] == ["Jo Smith"]
+
+
+def test_sort_phones_by_label_then_by_number():
+    c = {k: "" for k in card.FIELDS}
+    card._sort_phones([("fax", "011 555 0101"), (None, "082 555 1234"), (None, "011 555 0100")], c)
+    assert (c["fax"], c["mobile"], c["phone"]) == ("011 555 0101", "082 555 1234", "011 555 0100"), c
+
+
+def test_take_address_joins_street_and_town_lines():
+    c = {k: "" for k in card.FIELDS}
+    left = card._read_items(["14 Jacaranda Street, Rosebank", "Johannesburg 2196, South Africa", "Jo Smith"])
+    card._take_address(left, c)
+    assert c["address"] == "14 Jacaranda Street, Rosebank, Johannesburg 2196, South Africa", c["address"]
+    assert [i["text"] for i in left] == ["Jo Smith"]
+
+
+def test_take_name_prefers_the_email_match():
+    c = {k: "" for k in card.FIELDS}
+    c["email"] = "lerato@fynbos.example.com"
+    left = [{"text": "Peter Jones", "height": 40, "conf": 100}, {"text": "Lerato Dube", "height": 20, "conf": 100}]
+    card._take_name(left, c)
+    assert c["name"] == "Lerato Dube" and [i["text"] for i in left] == ["Peter Jones"]
+
+
+def test_fix_email_first_letter():
+    c = {k: "" for k in card.FIELDS}
+    c["name"], c["email"] = "Lerato Dube", "erato@fynbos.example.com"
+    card._fix_email_first_letter(c)
+    assert c["email"] == "lerato@fynbos.example.com", c["email"]
+
+
+def test_company_from_domain_and_notes():
+    c = {k: "" for k in card.FIELDS}
+    c["email"] = "jo@kora.example.org"
+    items = left = [{"text": "Kora", "height": 10, "conf": 100}, {"text": "Ask about our rates", "height": 10, "conf": 100},
+                    {"text": "Email:", "height": 10, "conf": 100}]
+    card._company_from_domain(left, items, c)
+    assert c["company"] == "Kora"
+    assert card._notes(left, ["b@x.example.com"], []) == "b@x.example.com; Ask about our rates"
+
+
 if __name__ == "__main__":
     n = 0
     for name, fn in list(globals().items()):
