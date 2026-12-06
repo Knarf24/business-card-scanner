@@ -224,10 +224,8 @@ def _looks_like_name(s):
     return caps >= len(ws) - 1
 
 
-def parse_lines(lines):
-    """lines: list of {"text": str, "height": number (optional), "conf": number (optional)}.
-    Returns a contact dict with every field in FIELDS (empty string when not found)."""
-    c = {k: "" for k in FIELDS}
+def _read_items(lines):
+    """Turns OCR lines into items, dropping unsure logo lines and splitting "a | b" lines."""
     items = []
     for ln in lines:
         if isinstance(ln, str):
@@ -244,6 +242,12 @@ def parse_lines(lines):
             t = _clean_line(part)
             if len(t) >= 2:
                 items.append({"text": t, "height": float(ln.get("height") or 0), "conf": float(ln.get("conf") or 100)})
+    return items
+
+
+def _pull_contacts(items, c):
+    """Takes the email, phone numbers and website out of each line.
+    Returns the lines that are left, the phones as (kind, number) and any extra emails and websites."""
     left = []
     phones = []
     extra_emails, extra_webs = [], []
@@ -280,7 +284,10 @@ def parse_lines(lines):
         rest = _clean_line(re.sub(r"\s+", " ", rest))
         if len(re.sub(r"[^A-Za-z0-9]", "", rest)) >= 2:
             left.append({**it, "text": rest})
+    return left, phones, extra_emails, extra_webs
 
+
+def _sort_phones(phones, c):
     # Sort phones into mobile / office / fax.
     unsorted = []
     for kind, num in phones:
@@ -300,6 +307,8 @@ def parse_lines(lines):
         elif not c["mobile"]:
             c["mobile"] = num
 
+
+def _take_address(left, c):
     # Address: lines with street words or a post code, plus the town/country lines.
     addr = []
     for it in left:
@@ -315,6 +324,8 @@ def parse_lines(lines):
     if addr:
         c["address"] = ", ".join(a["text"].strip(", ") for a in addr)
 
+
+def _take_title_and_company(left, c):
     # Job title and company by keywords.
     for it in list(left):
         ws = _words(it["text"])
@@ -327,6 +338,8 @@ def parse_lines(lines):
             c["company"] = it["text"]
             left.remove(it)
 
+
+def _take_name(left, c):
     # Name: a "First Last" line; prefer one matching the email, then the biggest text.
     local = re.split(r"@", c["email"])[0].lower() if c["email"] else ""
     local_parts = [p for p in re.split(r"[._\-+0-9]", local) if len(p) >= 2]
@@ -345,6 +358,8 @@ def parse_lines(lines):
         c["name"] = _title_case(best["text"])
         left.remove(best)
 
+
+def _fix_email_first_letter(c):
     # OCR often drops the first letter of a line: "erato@..." when the name is "Lerato".
     if c["email"] and c["name"]:
         user, _, host = c["email"].partition("@")
@@ -353,6 +368,8 @@ def parse_lines(lines):
                 c["email"] = w[0] + user + "@" + host
                 break
 
+
+def _company_from_domain(left, items, c):
     # Company from the email or web domain, if no line said it.
     domain = ""
     if c["email"]:
@@ -374,10 +391,28 @@ def parse_lines(lines):
         if big["height"] and big["height"] >= max(i["height"] for i in items) * 0.8 and len(big["text"]) <= 40:
             c["company"] = big["text"]
             left.remove(big)
+
+
+def _notes(left, extra_emails, extra_webs):
     label_only = re.compile(r"^(?:(?:tel|phone|mobile|mob|cell|fax|email|e-mail|web|website|office|direct|whatsapp|address)\W*)+$", re.I)
     notes = extra_emails + extra_webs + [it["text"] for it in left
                                          if len(re.sub(r"[^A-Za-z0-9]", "", it["text"])) >= 3 and not label_only.match(it["text"])]
-    c["notes"] = "; ".join(notes[:6])
+    return "; ".join(notes[:6])
+
+
+def parse_lines(lines):
+    """lines: list of {"text": str, "height": number (optional), "conf": number (optional)}.
+    Returns a contact dict with every field in FIELDS (empty string when not found)."""
+    c = {k: "" for k in FIELDS}
+    items = _read_items(lines)
+    left, phones, extra_emails, extra_webs = _pull_contacts(items, c)
+    _sort_phones(phones, c)
+    _take_address(left, c)
+    _take_title_and_company(left, c)
+    _take_name(left, c)
+    _fix_email_first_letter(c)
+    _company_from_domain(left, items, c)
+    c["notes"] = _notes(left, extra_emails, extra_webs)
     return c
 
 
