@@ -19,13 +19,9 @@ so you can try it without a card. The card logic is written in **Python** and ru
 [Pyodide](https://pyodide.org); the text is read by [Tesseract.js](https://tesseract.projectnaptha.com/).
 **Nothing is uploaded**: pictures and contacts stay on your device. Hosted free on GitHub Pages.
 
-Built by combining three GeeksforGeeks Python projects:
+## Tools used
 
-| GeeksforGeeks project | What it does here |
-|---|---|
-| [Visiting Card Scanner GUI](https://www.geeksforgeeks.org/python/visiting-card-scanner-gui-application-using-python/) | Reads the text on the card with Tesseract OCR (Tesseract.js in the browser, `pytesseract` in `desktop.py`) |
-| [Text Detection and Extraction using OpenCV and OCR](https://www.geeksforgeeks.org/python/text-detection-and-extraction-using-opencv-and-ocr/) | Cleans the photo before reading: best-contrast grey, dark cards flipped, shadows evened out, card cut out of the background (NumPy) |
-| [Email Id Extractor](https://www.geeksforgeeks.org/python/email-id-extractor-project-from-sites-in-scrapy-python/) | Pulls out emails with patterns, and the same idea for phone numbers and websites |
+Python (running in the browser with Pyodide), NumPy, Tesseract.js for reading text, JavaScript, and Pillow with pytesseract for the desktop version.
 
 ## How it works
 

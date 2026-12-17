@@ -100,18 +100,19 @@
   <section class="card wide how">
     <h3>How it works</h3>
     <ol>
-      <li><b>Clean up the photo</b> (GeeksforGeeks <i>Text Detection and Extraction using OpenCV and OCR</i>):
+      <li><b>Clean up the photo</b>:
         Python with NumPy turns the picture grey using the colour with the most contrast, flips dark cards so text
         is dark on light, evens out shadows and glare, and cuts the card out of the table around it.</li>
-      <li><b>Read the text</b> (GeeksforGeeks <i>Visiting Card Scanner GUI</i>): the Tesseract text reader
+      <li><b>Read the text</b>: the Tesseract text reader
         (Tesseract.js, running in your browser) reads each line and how big it is.</li>
-      <li><b>Find the details</b> (GeeksforGeeks <i>Email Id Extractor</i>): Python finds emails, websites and phone
+      <li><b>Find the details</b>: Python finds emails, websites and phone
         numbers with patterns, sorts phones into mobile, office and fax from labels like "Cell" or "Fax" (or the
         number itself), picks the address lines, the job title and company from keywords, and the name from the
         biggest "First Last" line, checked against the email address.</li>
       <li><b>Save it:</b> Python writes a vCard (opens in the Contacts app on iPhone and Android, and in Outlook
         and Gmail) or a CSV spreadsheet for Excel and Google Sheets. It warns you if the person is already saved.</li>
     </ol>
+    <p><b>Tools used:</b> Python (running in the browser with Pyodide), NumPy, Tesseract.js for reading text, JavaScript, and Pillow with pytesseract for the desktop version.</p>
     <p class="small"><b>Tips:</b> take the photo straight on, in good light, with the card filling most of the picture.
       If the text is sideways, press <i>Turn</i>. English cards read best.</p>
     <p class="small">🔒 <b>Privacy:</b> everything happens on your device. Pictures and contacts are never uploaded;
